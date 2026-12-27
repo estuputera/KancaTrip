@@ -1,0 +1,17 @@
+-- ============================================================================
+-- Migration 001: Production Reliability, Security (RLS/RBAC) & Trust Content
+-- Impact:
+--   1. Adds profiles (role: customer/admin) & is_admin() security helper.
+--   2. Adds departure_schedules with remaining_quota enforcement.
+--   3. Expands bookings status enum check to 6 states, adds idempotency_key,
+--      customer_phone_normalized, participant_count, and dp_amount.
+--   4. Drops permissive public INSERT policies on bookings & booking_items.
+--   5. Introduces transactional create_booking_atomic(), lookup_booking_status(),
+--      and update_booking_status_admin() RPCs.
+--   6. Adds guides, testimonials, gallery_items, and site_policies tables.
+-- ============================================================================
+
+-- Jalankan isi /supabase/schema.sql di SQL Editor Supabase Anda untuk menerapkan
+-- skema lengkap secara idempoten (aman dijalankan ulang tanpa kehilangan data lama).
+-- Setelah membuat akun admin di Authentication -> Users, jalankan:
+--   update public.profiles set role = 'admin' where email = 'EMAIL_ADMIN_ANDA';

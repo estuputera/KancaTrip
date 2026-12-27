@@ -1,0 +1,6 @@
+{
+  "name": "Kanca Trip",
+  "description": "Private Trip, Open Trip, Jasa Guide lokal bersertifikat, dan dokumentasi visual sinematik di Gunung Prau, Dieng, Wonosobo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
