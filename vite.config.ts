@@ -2,10 +2,62 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
 
-export default defineConfig(() => {
+function cleanEnvValue(value?: string): string {
+  if (!value) return '';
+  return value.trim().replace(/^['"]+|['"]+$/g, '').trim();
+}
+
+function resolveSupabaseUrl(...candidates: Array<string | undefined>): string {
+  for (const raw of candidates) {
+    const candidate = cleanEnvValue(raw);
+    if (!candidate || candidate.includes('YOUR_PROJECT_ID')) continue;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.hostname === 'supabase.com' || parsed.hostname === 'app.supabase.com') {
+        continue;
+      }
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return parsed.origin;
+      }
+    } catch {
+      continue;
+    }
+  }
+  return '';
+}
+
+function resolveSupabaseKey(...candidates: Array<string | undefined>): string {
+  for (const raw of candidates) {
+    const candidate = cleanEnvValue(raw);
+    if (!candidate || candidate.includes('YOUR_SUPABASE_ANON_KEY')) continue;
+    return candidate;
+  }
+  return '';
+}
+
+export default defineConfig(({mode}) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const resolvedSupabaseUrl = resolveSupabaseUrl(
+    env.VITE_SUPABASE_URL || process.env.VITE_SUPABASE_URL,
+    env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
+  );
+  const resolvedSupabaseAnonKey = resolveSupabaseKey(
+    env.VITE_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY,
+    env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  );
+
   return {
+    define: {
+      ...(resolvedSupabaseUrl
+        ? {'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(resolvedSupabaseUrl)}
+        : {}),
+      ...(resolvedSupabaseAnonKey
+        ? {'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(resolvedSupabaseAnonKey)}
+        : {}),
+    },
     plugins: [
       react(),
       tailwindcss(),
