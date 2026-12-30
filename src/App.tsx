@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { Analytics } from '@vercel/analytics/react';
 import { MotionConfig } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
@@ -257,6 +258,8 @@ export default function App() {
           onClose={() => setSelectedDetail(null)}
           onBookPackage={handleBookPackage}
         />
+
+        <Analytics />
       </div>
     </MotionConfig>
   );
